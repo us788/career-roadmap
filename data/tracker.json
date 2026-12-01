@@ -1,0 +1,58 @@
+{
+  "settings": {
+    "exam": true,
+    "phase": 1,
+    "updated": 1795592068694
+  },
+  "days": {
+    "2026-11-25": {
+      "mode": {
+        "exam": true,
+        "phase": 1
+      },
+      "done": {
+        "project": true,
+        "workout": true
+      },
+      "memo": "",
+      "updated": 1795709649478
+    },
+    "2026-11-26": {
+      "mode": {
+        "exam": true,
+        "phase": 1
+      },
+      "done": {
+        "project": true
+      },
+      "memo": "",
+      "todos": [],
+      "updated": 1795709655090
+    },
+    "2026-11-30": {
+      "mode": {
+        "exam": true,
+        "phase": 1
+      },
+      "done": {
+        "project": true
+      },
+      "memo": "캡스톤디자인 경진대회 포스터 회의",
+      "todos": [],
+      "updated": 1796114463044
+    },
+    "2026-12-01": {
+      "mode": {
+        "exam": true,
+        "phase": 1
+      },
+      "done": {
+        "workout": true,
+        "project": true
+      },
+      "memo": "",
+      "todos": [],
+      "updated": 1796114444704
+    }
+  }
+}
