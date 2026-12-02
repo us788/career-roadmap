@@ -2,7 +2,7 @@
   "settings": {
     "exam": true,
     "phase": 1,
-    "updated": 1795592068694
+    "updated": 1795680435984
   },
   "days": {
     "2026-11-25": {
@@ -63,8 +63,24 @@
         "project": true
       },
       "memo": "",
-      "todos": [],
-      "updated": 1796138019099
+      "todos": [
+        {
+          "id": "tmx4xucgyn9l6",
+          "text": "상원이형이랑 발표준비",
+          "done": false
+        },
+        {
+          "id": "tmx4xujha58qb",
+          "text": "학자금대출 채무자신고",
+          "done": false
+        },
+        {
+          "id": "tmx4xuxbbun1g",
+          "text": "빨래",
+          "done": false
+        }
+      ],
+      "updated": 1796144162087
     }
   }
 }
