@@ -63,7 +63,7 @@
         "project": true,
         "workout": true
       },
-      "memo": "",
+      "memo": "가슴운동.",
       "todos": [
         {
           "id": "tmx4xucgyn9l6",
@@ -73,15 +73,46 @@
         {
           "id": "tmx4xujha58qb",
           "text": "학자금대출 채무자신고",
-          "done": false
+          "done": true
         },
         {
           "id": "tmx4xuxbbun1g",
           "text": "빨래",
           "done": false
+        },
+        {
+          "id": "tmx617hox2p3a",
+          "text": "집주인이랑 연장논의",
+          "done": true
+        },
+        {
+          "id": "tmx61dbqc4yrk",
+          "text": "푸리에 이론파트 공부",
+          "done": false
         }
       ],
-      "updated": 1796210129710
+      "updated": 1796210525604
+    },
+    "2026-12-03": {
+      "mode": {
+        "exam": true,
+        "phase": 1
+      },
+      "done": {},
+      "memo": "",
+      "todos": [
+        {
+          "id": "tmx61e9k3gi0k",
+          "text": "기공화 진도 체크 후 요약정리본 만들기",
+          "done": false
+        },
+        {
+          "id": "tmx61ekahw5ny",
+          "text": "화공수학 복습 및 연습문제 풀기",
+          "done": false
+        }
+      ],
+      "updated": 1796210583353
     }
   }
 }
