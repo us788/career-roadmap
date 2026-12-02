@@ -60,7 +60,8 @@
         "phase": 1
       },
       "done": {
-        "project": true
+        "project": true,
+        "workout": true
       },
       "memo": "",
       "todos": [
@@ -80,7 +81,7 @@
           "done": false
         }
       ],
-      "updated": 1796144162087
+      "updated": 1796210129710
     }
   }
 }
