@@ -50,9 +50,21 @@
         "workout": true,
         "project": true
       },
+      "memo": "캡스톤 파이프라인 b 최종 검증 및 Dee-seek flash 모델에서 api를 GPT로 변경 시도. 경진대회 포스터 완성.\n캡스톤 챗봇 정확도 향상을 위해 메타데이터 문서 제작 및 데이터베이스 정렬 시도.",
+      "todos": [],
+      "updated": 1796138011644
+    },
+    "2026-12-02": {
+      "mode": {
+        "exam": true,
+        "phase": 1
+      },
+      "done": {
+        "project": true
+      },
       "memo": "",
       "todos": [],
-      "updated": 1796114444704
+      "updated": 1796138019099
     }
   }
 }
