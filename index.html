@@ -258,6 +258,7 @@ footer a { color: var(--navy); text-decoration: none; font-weight: 600; }
 (function () {
   const KEY = "career-roadmap:v1";        // 학습 기록 (GitHub에 올라감)
   const GH_KEY = "career-roadmap:github"; // 연결 정보와 토큰 (이 기기에만 남음)
+  const BASE_KEY = "career-roadmap:base"; // 마지막으로 GitHub와 맞춘 기록과 그 커밋 (병합 기준)
   const DAYS = ["일", "월", "화", "수", "목", "금", "토"];
   const PROJECT_DAYS = [1, 2, 3, 4, 5];    // 월~금
   const DATA_PATH = "data/tracker.json";
@@ -294,6 +295,17 @@ footer a { color: var(--navy); text-decoration: none; font-weight: 600; }
     catch (e) { setSync("이 브라우저에서는 기록을 저장할 수 없습니다. 개인정보 보호 모드인지 확인하세요.", "err"); }
   }
   function saveGh() { try { localStorage.setItem(GH_KEY, JSON.stringify(gh)); } catch (e) {} }
+
+  // 병합 기준: 이 기기의 기록이 마지막으로 반영한 GitHub 기록. 복사본으로 들고 있어야
+  // 화면에서 기록을 고칠 때 기준까지 같이 바뀌지 않음
+  let base = (raw => raw && raw.data ? { sha: raw.sha || "", data: normalize(raw.data) } : null)(load(BASE_KEY, null));
+  let baseVer = 0;
+  function setBase(data, sha) {
+    base = data ? { sha: sha || "", data: JSON.parse(JSON.stringify(data)) } : null;
+    baseVer++;
+    try { if (base) localStorage.setItem(BASE_KEY, JSON.stringify(base)); else localStorage.removeItem(BASE_KEY); }
+    catch (e) {}
+  }
   function changed() { gh.dirty = true; saveGh(); saveLocal(); }
 
   // ---- 날짜 ----
@@ -514,23 +526,68 @@ footer a { color: var(--navy); text-decoration: none; font-weight: 600; }
     const bin = atob(b64.replace(/\s/g, ""));
     return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
   }
-  async function fetchRemote() {
+  // 커밋을 정해서 읽음: 브랜치 이름으로 읽으면 방금 저장한 것보다 옛 내용을 받을 수 있음
+  async function fetchRemote(sha) {
     try {
-      const f = await api("/contents/" + DATA_PATH + "?ref=" + encodeURIComponent(gh.branch));
+      const f = await api("/contents/" + DATA_PATH + "?ref=" + encodeURIComponent(sha));
       return normalize(JSON.parse(decodeB64(f.content)));
     } catch (e) {
       if (e.status === 404) return null;   // 아직 한 번도 저장하지 않음
       throw e;
     }
   }
-  // 날짜마다 더 최근에 고친 쪽을 남김
-  function merge(local, remote) {
+
+  // 세 갈래 병합. local은 이 기기, remote는 GitHub, origin은 둘이 마지막으로 같았던 기록.
+  // 기준에서 한쪽만 바꾼 항목은 바꾼 쪽을, 양쪽이 다르게 바꾼 항목만 더 최근에 고친 날의 값을 씀.
+  // origin이 없으면(처음 연결, 불러오기) 빈 기록을 기준으로 삼아 양쪽에 있는 것을 모두 남김
+  const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+  const pick = (a, b, o, bNewer) => same(a, o) ? b : same(b, o) ? a : (bNewer ? b : a);
+
+  // 투두는 id로 맞춤: 한쪽에서 추가한 것은 남기고, 기준에 있던 것을 한쪽에서 지웠으면 지움.
+  // 순서는 GitHub 쪽을 따르고 이 기기에만 있는 것을 뒤에 붙여서 두 기기의 순서가 같아지게 함
+  function mergeTodos(a, b, o, bNewer) {
+    const byId = list => new Map(list.map(t => [t.id, t]));
+    const A = byId(a), B = byId(b), O = byId(o), out = [], seen = new Set();
+    b.concat(a).forEach(t => {
+      if (seen.has(t.id)) return;
+      seen.add(t.id);
+      const x = A.get(t.id), y = B.get(t.id), z = O.get(t.id);
+      if (z && (!x || !y)) return;
+      if (!x || !y) { out.push(x || y); return; }
+      out.push({
+        id: t.id,
+        text: pick(x.text, y.text, z && z.text, bNewer),
+        done: pick(!!x.done, !!y.done, !!(z && z.done), bNewer)
+      });
+    });
+    return out;
+  }
+
+  function mergeDay(a, b, o) {
+    if (same(a, b) || same(a, o)) return b;
+    if (same(b, o)) return a;
+    const oo = o || {}, bNewer = (b.updated || 0) > (a.updated || 0);
+    const ad = a.done || {}, bd = b.done || {}, od = oo.done || {}, done = {};
+    new Set(Object.keys(bd).concat(Object.keys(ad), Object.keys(od))).forEach(id => {
+      done[id] = pick(!!ad[id], !!bd[id], !!od[id], bNewer);
+    });
+    return {
+      mode: pick(a.mode, b.mode, oo.mode, bNewer),
+      done,
+      memo: pick(a.memo || "", b.memo || "", oo.memo || "", bNewer),
+      todos: mergeTodos(todosOf(a), todosOf(b), todosOf(oo), bNewer),
+      updated: Math.max(a.updated || 0, b.updated || 0)
+    };
+  }
+
+  function merge(local, remote, origin) {
     if (!remote) return local;
+    const od = (origin && origin.days) || {};
     const out = { settings: (remote.settings.updated || 0) > (local.settings.updated || 0) ? remote.settings : local.settings, days: {} };
-    const keys = new Set(Object.keys(local.days).concat(Object.keys(remote.days)));
-    keys.forEach(k => {
+    // 날짜 순으로 정렬해 두 기기에서 같은 내용이면 같은 파일이 되게 함
+    Array.from(new Set(Object.keys(local.days).concat(Object.keys(remote.days)))).sort().forEach(k => {
       const a = local.days[k], b = remote.days[k];
-      out.days[k] = !a ? b : !b ? a : ((b.updated || 0) > (a.updated || 0) ? b : a);
+      out.days[k] = !a ? b : !b ? a : mergeDay(a, b, od[k]);
     });
     return out;
   }
@@ -564,13 +621,19 @@ footer a { color: var(--navy); text-decoration: none; font-weight: 600; }
 
   async function pull(quiet) {
     if (!gh.token || busy) return;
+    const ver = baseVer;
     try {
-      const remote = await fetchRemote();
-      if (!remote) return;
-      const merged = merge(state, remote);
-      state = merged;
-      gh.dirty = stable(merged) !== stable(remote);
-      saveLocal(); saveGh();
+      const ref = await api("/git/ref/heads/" + encodeURIComponent(gh.branch));
+      const sha = ref.object.sha;
+      const remote = base && base.sha === sha ? null : await fetchRemote(sha);
+      // 기다리는 사이 저장이나 다른 불러오기가 기준을 바꿨으면 이 결과는 버림
+      if (busy || ver !== baseVer) return;
+      if (remote) {
+        state = merge(state, remote, base && base.data);
+        setBase(remote, sha);
+        gh.dirty = stable(state) !== stable(remote);
+        saveLocal(); saveGh();
+      }
       if (!quiet) setSync("GitHub의 기록을 불러왔습니다.");
       render();
     } catch (e) { setSync(apiErr(e.status), "err"); }
@@ -589,16 +652,26 @@ footer a { color: var(--navy); text-decoration: none; font-weight: 600; }
       for (let attempt = 0; attempt < 2; attempt++) {
         const ref = await api("/git/ref/heads/" + encodeURIComponent(gh.branch));
         const head = await api("/git/commits/" + ref.object.sha);
-        state = merge(state, await fetchRemote());
+        const remote = await fetchRemote(ref.object.sha);
+        if (remote) {
+          state = merge(state, remote, base && base.data);
+          setBase(remote, ref.object.sha);
+        }
         saveLocal();
+        // 저장하는 동안 고친 내용은 다음 저장 몫으로 남겨 두려고, 올리는 내용을 따로 잡아 둠
+        const snapshot = stable(state), sent = JSON.parse(snapshot);
         const tree = await api("/git/trees", { method: "POST", body: {
           base_tree: head.tree.sha,
           tree: [
-            { path: DATA_PATH, mode: "100644", type: "blob", content: stable(state) },
+            { path: DATA_PATH, mode: "100644", type: "blob", content: snapshot },
             { path: LOG_PATH, mode: "100644", type: "blob", content: buildLog() }
           ]
         } });
-        if (tree.sha === head.tree.sha) { gh.dirty = false; gh.lastSaved = Date.now(); saveGh(); setSync("바뀐 내용이 없어 커밋하지 않았습니다."); break; }
+        if (tree.sha === head.tree.sha) {
+          setBase(sent, ref.object.sha);
+          gh.dirty = stable(state) !== snapshot; gh.lastSaved = Date.now(); saveGh();
+          setSync("바뀐 내용이 없어 커밋하지 않았습니다."); break;
+        }
         const t = todayKey(), pr = progress(t);
         const commit = await api("/git/commits", { method: "POST", body: {
           message: "기록 업데이트: " + t + " (로드맵 " + pr.got + "/" + pr.total + "분)",
@@ -611,7 +684,8 @@ footer a { color: var(--navy); text-decoration: none; font-weight: 600; }
           if (e.status === 422 && attempt === 0) continue;   // 다른 기기가 먼저 저장함: 다시 합쳐서 재시도
           throw e;
         }
-        gh.dirty = false; gh.lastSaved = Date.now(); saveGh(); syncOverride = null;
+        setBase(sent, commit.sha);
+        gh.dirty = stable(state) !== snapshot; gh.lastSaved = Date.now(); saveGh(); syncOverride = null;
         break;
       }
     } catch (e) {
@@ -671,6 +745,7 @@ footer a { color: var(--navy); text-decoration: none; font-weight: 600; }
       const info = await api("");
       if (info.permissions && info.permissions.push === false) throw Object.assign(new Error(), { status: 403 });
       await api("/git/ref/heads/" + encodeURIComponent(branch));
+      if (prev.repo !== repo || prev.branch !== branch) setBase(null);   // 다른 저장소의 기준은 쓰지 않음
       saveGh(); $("ghToken").value = "";
       $("ghMsg").textContent = repo + " (" + branch + ")에 연결했습니다.";
       await pull(false);
@@ -703,7 +778,7 @@ footer a { color: var(--navy); text-decoration: none; font-weight: 600; }
       try {
         const data = JSON.parse(reader.result);
         if (!data || typeof data.days !== "object") throw new Error();
-        state = merge(state, normalize(data));
+        state = merge(state, normalize(data), null);
         changed(); render();
         $("msg").textContent = "기록을 불러와 지금 기록과 합쳤습니다.";
       } catch (err) { $("msg").textContent = "불러오지 못했습니다. 이 트래커에서 내보낸 JSON 파일인지 확인하세요."; }
@@ -712,8 +787,8 @@ footer a { color: var(--navy); text-decoration: none; font-weight: 600; }
     reader.readAsText(f);
   });
 
-  // 다른 기기에서 저장한 기록 반영: 열 때, 그리고 다시 볼 때 (저장 안 된 변경이 없을 때만)
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !gh.dirty) pull(true); });
+  // 다른 기기에서 저장한 기록 반영: 열 때, 그리고 다시 볼 때. 항목 단위로 합치므로 저장 안 된 변경이 있어도 됨
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pull(true); });
 
   let lastToday = todayKey();
   setInterval(() => {
