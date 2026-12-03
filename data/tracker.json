@@ -106,7 +106,7 @@
         {
           "id": "tmx61e9k3gi0k",
           "text": "기공화 진도 체크 후 요약정리본 만들기",
-          "done": false
+          "done": true
         },
         {
           "id": "tmx61ekahw5ny",
@@ -116,25 +116,25 @@
         {
           "id": "tmx758nsoju74",
           "text": "상원이형이랑 발표준비",
-          "done": false
+          "done": true
         },
         {
           "id": "tmx758u7y5mp6",
           "text": "집주인분이랑 연장 이야기하기",
-          "done": false
+          "done": true
         },
         {
           "id": "tmx758xpcav9j",
           "text": "부동산에 연락하기",
-          "done": false
+          "done": true
         },
         {
           "id": "tmx75998ht1af",
           "text": "빨래",
-          "done": false
+          "done": true
         }
       ],
-      "updated": 1796277526863
+      "updated": 1796310929376
     }
   }
 }
