@@ -68,7 +68,7 @@
         {
           "id": "tmx4xucgyn9l6",
           "text": "상원이형이랑 발표준비",
-          "done": false
+          "done": true
         },
         {
           "id": "tmx4xujha58qb",
@@ -88,17 +88,19 @@
         {
           "id": "tmx61dbqc4yrk",
           "text": "푸리에 이론파트 공부",
-          "done": false
+          "done": true
         }
       ],
-      "updated": 1796210525604
+      "updated": 1796277478963
     },
     "2026-12-03": {
       "mode": {
         "exam": true,
         "phase": 1
       },
-      "done": {},
+      "done": {
+        "project": true
+      },
       "memo": "",
       "todos": [
         {
@@ -110,9 +112,29 @@
           "id": "tmx61ekahw5ny",
           "text": "화공수학 복습 및 연습문제 풀기",
           "done": false
+        },
+        {
+          "id": "tmx758nsoju74",
+          "text": "상원이형이랑 발표준비",
+          "done": false
+        },
+        {
+          "id": "tmx758u7y5mp6",
+          "text": "집주인분이랑 연장 이야기하기",
+          "done": false
+        },
+        {
+          "id": "tmx758xpcav9j",
+          "text": "부동산에 연락하기",
+          "done": false
+        },
+        {
+          "id": "tmx75998ht1af",
+          "text": "빨래",
+          "done": false
         }
       ],
-      "updated": 1796210583353
+      "updated": 1796277526863
     }
   }
 }
