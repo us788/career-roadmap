@@ -135,6 +135,55 @@
         }
       ],
       "updated": 1796310929376
+    },
+    "2026-12-04": {
+      "mode": {
+        "exam": true,
+        "phase": 1
+      },
+      "done": {
+        "project": true
+      },
+      "memo": "",
+      "todos": [
+        {
+          "id": "tmxa4n7ccezwb",
+          "text": "코드프레소 AI 역량평가",
+          "done": true
+        },
+        {
+          "id": "tmxa4nk0nm0fy",
+          "text": "캡디 발표 대본 초안",
+          "done": true
+        },
+        {
+          "id": "tmxa4nvecgvj1",
+          "text": "푸리에 변환 복습",
+          "done": true
+        }
+      ],
+      "updated": 1796457921878
+    },
+    "2026-12-05": {
+      "mode": {
+        "exam": true,
+        "phase": 1
+      },
+      "done": {},
+      "memo": "",
+      "todos": [
+        {
+          "id": "tmxa4ofd7dnjg",
+          "text": "기능성고분자 반도체 파트 복습",
+          "done": false
+        },
+        {
+          "id": "tmxa4om5bzsl9",
+          "text": "화공수학 복습",
+          "done": false
+        }
+      ],
+      "updated": 1796457955871
     }
   }
 }
